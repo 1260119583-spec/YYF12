@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>杨远帆 | 数字金融与量化策略</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+    <style>
+        :root {
+            /* 赛博金配色体系 */
+            --primary-gold: #ffc107;      
+            --primary-accent: #ffd700;    
+            --primary-cream: #fff9c4;    
+            --text-light: #fffdf7;
+            --glass-bg: rgba(255, 253, 247, 0.05);
+            --glass-border: rgba(255, 193, 7, 0.15);
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        
+        body { 
+            background-color: #02040a; 
+            color: var(--text-light); 
+            overflow-x: hidden; 
+            min-height: 100vh;
+        }
+
+        /* 核心 Canvas 层 */
+        #interactive-bg { 
+            position: fixed; 
+            top: 0; left: 0; width: 100%; height: 100%; 
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        .container { 
+            max-width: 900px; margin: 0 auto; padding: 80px 20px; 
+            position: relative; z-index: 1;
+        }
+        
+        header { text-align: center; margin-bottom: 50px; }
+        
+        h1 { 
+            font-size: 3.2rem; letter-spacing: 2px; margin-bottom: 15px; 
+            background: linear-gradient(90deg, #fff, var(--primary-accent));
+            -webkit-background-clip: text; -webkit-text-fill-color: transparent; 
+        }
+
+        .subtitle { font-size: 1.1rem; opacity: 0.8; color: var(--primary-gold); letter-spacing: 1px;}
+
+        .section-title { 
+            margin: 40px 0 20px; font-size: 1.5rem; 
+            border-left: 4px solid var(--primary-gold); 
+            padding-left: 15px; 
+        }
+
+        /* 卡片基础样式 */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px; padding: 25px; margin-bottom: 25px;
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            position: relative; overflow: hidden;
+        }
+
+        .card:hover {
+            transform: translateY(-8px);
+            background: rgba(255, 193, 7, 0.05);
+            border-color: var(--primary-gold);
+            box-shadow: 0 10px 30px rgba(255, 193, 7, 0.1);
+        }
+
+        /* 个人档案专属布局：照片 + 文字 */
+        .about-card-content {
+            display: flex;
+            gap: 30px;
+            align-items: center;
+            flex-wrap: wrap; /* 适配移动端 */
+        }
+
+        .profile-img-container {
+            flex-shrink: 0;
+            width: 180px;
+            height: 180px;
+            border-radius: 15px;
+            overflow: hidden;
+            border: 2px solid var(--primary-gold);
+            box-shadow: 0 0 20px rgba(255, 193, 7, 0.2);
+            margin: 0 auto; /* 移动端居中 */
+        }
+
+        .profile-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover; /* 保证照片不变形 */
+        }
+
+        .about-info {
+            flex: 1;
+            min-width: 280px;
+        }
+
+        .about-info p { margin-bottom: 10px; line-height: 1.6; }
+        .card h3 { margin-bottom: 12px; color: var(--primary-accent); }
+        .card p { font-size: 0.95rem; color: rgba(255, 253, 247, 0.85); }
+
+        .tag { 
+            display: inline-block; background: rgba(255, 193, 7, 0.1); color: var(--primary-accent); 
+            padding: 4px 12px; border-radius: 20px; font-size: 0.8rem; margin: 6px 6px 0 0; 
+            border: 1px solid rgba(255, 193, 7, 0.3); 
+        }
+
+        footer { text-align: center; margin-top: 100px; padding-bottom: 40px; font-size: 0.85rem; opacity: 0.5; }
+
+        @media (max-width: 600px) {
+            .about-card-content { flex-direction: column; text-align: center; }
+            h1 { font-size: 2.5rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="interactive-bg"></canvas>
+
+    <div class="container">
+        <header>
+            <h1>杨远帆</h1>
+            <p class="subtitle">数字金融与量化策略研究</p>
+        </header>
+
+        <section id="about">
+            <h2 class="section-title">个人档案</h2>
+            <div class="card">
+                <div class="about-card-content">
+                    <div class="profile-img-container">
+                        <img src="03c9d2d5188ecccab448f4756d2ab96d.jpg" alt="杨远帆" class="profile-img">
+                    </div>
+                    <div class="about-info">
+                        <p>🎓 <strong>教育背景：</strong> 长春理工大学 · 硕士研究生</p>
+                        <p>📍 <strong>常驻坐标：</strong> 江苏南京 ⇄ 吉林长春</p>
+                        <p>🎂 <strong>出生日期：</strong> 2001年7月18日</p>
+                        <p style="margin-top: 15px; color: rgba(255, 253, 247, 0.7); font-size: 0.9rem;">
+                            在研究数字金融与编写量化代码之余，我是一个实干派的生活爱好者。无论是在健身房挑战重量，还是在 Apex 靶场精进准星，都是我解压的方式。当然，最好的充电方式莫过于一份热腾腾的<strong>寿喜烧</strong>或一碗扎实的<strong>牛肉饭</strong>。
+                        </p>
+                        <div style="margin-top: 10px;">
+                            <span class="tag">寿喜烧十级选手</span>
+                            <span class="tag">牛肉饭充能</span>
+                            <span class="tag">健身狂热</span>
+                            <span class="tag">Apex Legends</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section id="academic">
+            <h2 class="section-title">学术研究</h2>
+            <div class="card">
+                <h3>数字金融使用能缓解城乡家庭金融脆弱性吗？</h3>
+                <p>基于 CHFS 三期平衡面板数据，运用 Frank Copula 函数及三阶段 FGLS 估计，深入探讨金融科技如何通过缓解融资约束实现“普惠效应”。</p>
+                <span class="tag">硕士研究项目</span><span class="tag">数字金融</span><span class="tag">Stata</span>
+            </div>
+            <div class="card">
+                <h3>“正大杯”：智慧养老认知调研</h3>
+                <p>调研高龄群体对智能养老产品的认知边界，挖掘影响老龄化科技普及的关键变量。</p>
+                <span class="tag">社会调研</span><span class="tag">SPSS</span>
+            </div>
+        </section>
+
+        <section id="projects">
+            <h2 class="section-title">量化与自动化</h2>
+            <div class="card">
+                <h3>AAPL 股价多因子预测模型</h3>
+                <p>整合 FinBERT 情感分析与宏观 QQQ 因子，构建量化预测模型，探索多维度策略下的收益预测优化。</p>
+                <span class="tag">Python</span><span class="tag">NLP</span><span class="tag">机器学习</span>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Yang Yuanfan. Built with Golden Quantum Grid.</p>
+        </footer>
+    </div>
+
+    <script>
+        const canvas = document.getElementById('interactive-bg');
+        const ctx = canvas.getContext('2d');
+        
+        let width = canvas.width = window.innerWidth;
+        let height = canvas.height = window.innerHeight;
+
+        let mouse = { x: width / 2, y: height / 2 };
+        let targetMouse = { x: width / 2, y: height / 2 };
+
+        window.addEventListener('mousemove', (e) => {
+            targetMouse.x = e.clientX;
+            targetMouse.y = e.clientY;
+        });
+
+        window.addEventListener('resize', () => {
+            width = canvas.width = window.innerWidth;
+            height = canvas.height = window.innerHeight;
+            initStars();
+        });
+
+        const orbs = [
+            { x: width * 0.2, y: height * 0.2, r: 450, color: 'rgba(255, 193, 7, 0.04)' },  
+            { x: width * 0.8, y: height * 0.3, r: 550, color: 'rgba(255, 143, 0, 0.02)' },  
+            { x: width * 0.5, y: height * 0.8, r: 500, color: 'rgba(255, 215, 0, 0.03)' },  
+        ];
+
+        function drawBackground() {
+            ctx.fillStyle = '#02040a';
+            ctx.fillRect(0, 0, width, height);
+
+            // 💡 极度平滑淡出的鼠标光晕
+            const glowRadius = width * 0.45; 
+            const mainGlow = ctx.createRadialGradient(mouse.x, mouse.y, 0, mouse.x, mouse.y, glowRadius);
+            mainGlow.addColorStop(0, 'rgba(255, 193, 7, 0.06)');     
+            mainGlow.addColorStop(0.3, 'rgba(255, 160, 0, 0.02)');    
+            mainGlow.addColorStop(0.7, 'rgba(255, 143, 0, 0.003)');   
+            mainGlow.addColorStop(1, 'transparent');                  
+            
+            ctx.fillStyle = mainGlow;
+            ctx.fillRect(0, 0, width, height);
+
+            orbs.forEach((orb, index) => {
+                orb.x += Math.sin(Date.now() * 0.0005 + index) * 0.5;
+                orb.y += Math.cos(Date.now() * 0.0004 + index) * 0.5;
+                const g = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, orb.r);
+                g.addColorStop(0, orb.color);
+                g.addColorStop(1, 'transparent');
+                ctx.fillStyle = g;
+                ctx.fillRect(0, 0, width, height);
+            });
+        }
+
+        const stars = [];
+        const numStars = 800; // 星星增加到800颗
+
+        function initStars() {
+            stars.length = 0;
+            for (let i = 0; i < numStars; i++) {
+                stars.push({
+                    x: Math.random() * width,
+                    y: Math.random() * height,
+                    r: Math.random() * 1.2 + 0.3,
+                    opacity: Math.random(),
+                    vx: (Math.random() - 0.5) * 0.1,
+                    vy: (Math.random() - 0.5) * 0.1,
+                    depth: Math.random() * 0.5 + 0.1 
+                });
+            }
+        }
+
+        function drawStars() {
+            stars.forEach(star => {
+                star.x += star.vx;
+                star.y += star.vy;
+                star.opacity = Math.abs(Math.sin(Date.now() * 0.001 * star.depth + star.x)) * 0.7 + 0.2;
+
+                const dx = mouse.x - star.x;
+                const dy = mouse.y - star.y;
+                const dist = Math.sqrt(dx * dx + dy * dy);
+                if (dist < 250) {
+                    const force = (250 - dist) / 250;
+                    star.x -= dx * force * 0.03 * star.depth;
+                    star.y -= dy * force * 0.03 * star.depth;
+                }
+
+                if (star.x < 0) star.x = width;
+                if (star.x > width) star.x = 0;
+                if (star.y < 0) star.y = height;
+                if (star.y > height) star.y = 0;
+
+                ctx.beginPath();
+                ctx.arc(star.x, star.y, star.r, 0, Math.PI * 2);
+                ctx.fillStyle = `rgba(255, 253, 247, ${star.opacity})`;
+                ctx.fill();
+            });
+        }
+
+        initStars();
+
+        function animate() {
+            requestAnimationFrame(animate);
+            mouse.x += (targetMouse.x - mouse.x) * 0.05;
+            mouse.y += (targetMouse.y - mouse.y) * 0.05;
+            drawBackground();
+            drawStars();
+        }
+
+        animate();
+    </script>
+</body>
+</html>
